@@ -125,15 +125,15 @@ npm run test:coverage    # coverage via v8
 
 ## Environment variables reference
 
-| Variable | Type | Description |
-|----------|------|-------------|
-| `HUGO_OVERRIDE_VERSION` | string | Install a different Hugo version (ignores package.json) |
-| `HUGO_NO_EXTENDED` | boolean | Force vanilla Hugo instead of Extended |
-| `HUGO_SKIP_DOWNLOAD` | boolean | Skip postinstall binary download |
-| `HUGO_BIN_PATH` | string | Use a pre-existing Hugo binary |
-| `HUGO_MIRROR_BASE_URL` | string | Custom download mirror URL |
-| `HUGO_SKIP_CHECKSUM` | boolean | Skip SHA-256 verification |
-| `HUGO_QUIET` | boolean | Suppress installation output |
+| Variable                | Type    | Description                                                |
+| ----------------------- | ------- | ---------------------------------------------------------- |
+| `HUGO_OVERRIDE_VERSION` | string  | Install a different Hugo version (ignores package.json)    |
+| `HUGO_NO_EXTENDED`      | boolean | Force vanilla Hugo instead of Extended (pre-v0.170.0 only) |
+| `HUGO_SKIP_DOWNLOAD`    | boolean | Skip postinstall binary download                           |
+| `HUGO_BIN_PATH`         | string  | Use a pre-existing Hugo binary                             |
+| `HUGO_MIRROR_BASE_URL`  | string  | Custom download mirror URL                                 |
+| `HUGO_SKIP_CHECKSUM`    | boolean | Skip SHA-256 verification                                  |
+| `HUGO_QUIET`            | boolean | Suppress installation output                               |
 
 Some variables have aliases (e.g., `HUGO_FORCE_STANDARD` → `HUGO_NO_EXTENDED`, `HUGO_SILENT` → `HUGO_QUIET`). Check `ENV_VARS` in `src/lib/env.ts` for the full list.
 
@@ -141,4 +141,5 @@ Some variables have aliases (e.g., `HUGO_FORCE_STANDARD` → `HUGO_NO_EXTENDED`,
 
 - **macOS v0.153.0+**: Hugo ships as `.pkg` installer, extracted locally using `pkgutil --expand-full` (no sudo required).
 - **macOS pre-v0.153.0**: Hugo ships as `.tar.gz`, extracted to `bin/` directly.
-- The `usesMacOSPkg(version)` and `compareVersions(a, b)` utilities in `src/lib/utils.ts` handle this.
+- **v0.170.0+**: Hugo has a single build (LibSass and the `extended` build tag were removed). macOS no longer has a `hugo_extended_*` asset, and the Linux/Windows `hugo_extended_*` assets are identical copies, so the standard `hugo_*` asset is always used and `HUGO_NO_EXTENDED` is a no-op. The binary's version string no longer contains `+extended`.
+- The `usesMacOSPkg(version)`, `hasSeparateExtendedBuild(version)` and `compareVersions(a, b)` utilities in `src/lib/utils.ts` handle this.

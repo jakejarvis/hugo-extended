@@ -8,7 +8,7 @@ process.on("unhandledRejection", (reason) => {
   process.exitCode = 1;
 });
 
-(async () => {
+void (async () => {
   try {
     const args = process.argv.slice(2);
     const bin = await hugo();
@@ -26,10 +26,7 @@ process.on("unhandledRejection", (reason) => {
       process.exitCode = code ?? undefined;
     });
   } catch (err) {
-    console.error(
-      "Failed to initialize Hugo:",
-      err instanceof Error ? err.message : err,
-    );
+    console.error("Failed to initialize Hugo:", err instanceof Error ? err.message : err);
     process.exitCode = 1;
   }
 })();

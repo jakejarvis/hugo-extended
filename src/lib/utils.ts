@@ -15,6 +15,17 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MACOS_PKG_MIN_VERSION = "0.153.0";
 
 /**
+ * The first Hugo version without a separate Extended edition. Hugo removed
+ * LibSass and the `extended` build tag, so the standard build has every
+ * feature. macOS releases no longer include a `hugo_extended_*` asset, and the
+ * `hugo_extended_*` assets for other platforms are identical copies of the
+ * standard ones.
+ *
+ * @see https://github.com/gohugoio/hugo/pull/15503
+ */
+const UNIFIED_BUILD_MIN_VERSION = "0.170.0";
+
+/**
  * Compares two semver version strings.
  *
  * @param a - First version string (e.g., "0.153.0")
@@ -50,6 +61,17 @@ export function usesMacOSPkg(version: string): boolean {
 }
 
 /**
+ * Checks if a version ships a separate Hugo Extended edition.
+ * Hugo v0.170.0+ has a single build that includes every Extended feature.
+ *
+ * @param version - The Hugo version to check
+ * @returns true if the version has distinct standard and Extended builds
+ */
+export function hasSeparateExtendedBuild(version: string): boolean {
+  return compareVersions(version, UNIFIED_BUILD_MIN_VERSION) < 0;
+}
+
+/**
  * Gets the Hugo version to install.
  *
  * Resolution order:
@@ -73,13 +95,10 @@ export function getPkgVersion(): string {
   try {
     const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"));
     return (
-      (packageJson as { hugoVersion?: string; version: string }).hugoVersion ||
-      packageJson.version
+      (packageJson as { hugoVersion?: string; version: string }).hugoVersion || packageJson.version
     );
   } catch {
-    throw new Error(
-      `Could not find or read package.json at ${packageJsonPath}`,
-    );
+    throw new Error(`Could not find or read package.json at ${packageJsonPath}`);
   }
 }
 
@@ -156,12 +175,7 @@ export function doesBinExist(bin: string): boolean {
     }
   } catch (error: unknown) {
     // something bad happened besides Hugo not existing
-    if (
-      error &&
-      typeof error === "object" &&
-      "code" in error &&
-      error.code !== "ENOENT"
-    ) {
+    if (error && typeof error === "object" && "code" in error && error.code !== "ENOENT") {
       throw error;
     }
 
@@ -173,13 +187,16 @@ export function doesBinExist(bin: string): boolean {
 /**
  * Determines the correct Hugo release filename for the current platform and architecture.
  *
- * Hugo Extended is available for:
+ * Before v0.170.0, Hugo Extended is available for:
  * - macOS: x64 and ARM64 (universal binaries as of v0.102.0)
  * - Linux: x64 and ARM64
  * - Windows: x64 only
  *
  * Other platform/architecture combinations fall back to vanilla Hugo where available.
  * Set HUGO_NO_EXTENDED=1 to force vanilla Hugo even on platforms that support Extended.
+ *
+ * As of v0.170.0, Hugo has a single build with every Extended feature, so the
+ * standard release file is always used.
  *
  * Note: macOS uses .pkg installers starting from v0.153.0. Earlier versions use .tar.gz.
  *
@@ -190,11 +207,11 @@ export function doesBinExist(bin: string): boolean {
 export function getReleaseFilename(version: string): string | null {
   const { platform, arch } = process;
   const envConfig = getEnvConfig();
-  const forceStandard = envConfig.forceStandard;
+  const useStandard = envConfig.forceStandard || !hasSeparateExtendedBuild(version);
 
   // Helper to choose between extended and standard edition
   const edition = (extended: string, standard: string): string =>
-    forceStandard ? standard : extended;
+    useStandard ? standard : extended;
 
   // macOS: as of 0.102.0, binaries are universal
   // As of v0.153.0, macOS uses .pkg installers instead of .tar.gz
@@ -216,10 +233,7 @@ export function getReleaseFilename(version: string): string | null {
   const filename =
     // Windows x64: Extended available
     platform === "win32" && arch === "x64"
-      ? edition(
-          `hugo_extended_${version}_windows-amd64.zip`,
-          `hugo_${version}_windows-amd64.zip`,
-        )
+      ? edition(`hugo_extended_${version}_windows-amd64.zip`, `hugo_${version}_windows-amd64.zip`)
       : // Windows ARM64: Extended not available
         platform === "win32" && arch === "arm64"
         ? `hugo_${version}_windows-arm64.zip`

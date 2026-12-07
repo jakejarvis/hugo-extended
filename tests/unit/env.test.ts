@@ -76,33 +76,23 @@ describe("env", () => {
         expect(config.forceStandard).toBe(false);
       });
 
-      it.each([
-        "1",
-        "true",
-        "yes",
-        "on",
-        "TRUE",
-        "True",
-        "YES",
-        "ON",
-      ])('should return true for "%s"', (value) => {
-        process.env.HUGO_NO_EXTENDED = value;
-        const config = getEnvConfig();
-        expect(config.forceStandard).toBe(true);
-      });
+      it.each(["1", "true", "yes", "on", "TRUE", "True", "YES", "ON"])(
+        'should return true for "%s"',
+        (value) => {
+          process.env.HUGO_NO_EXTENDED = value;
+          const config = getEnvConfig();
+          expect(config.forceStandard).toBe(true);
+        },
+      );
 
-      it.each([
-        "0",
-        "false",
-        "no",
-        "off",
-        "",
-        "invalid",
-      ])('should return false for "%s"', (value) => {
-        process.env.HUGO_NO_EXTENDED = value;
-        const config = getEnvConfig();
-        expect(config.forceStandard).toBe(false);
-      });
+      it.each(["0", "false", "no", "off", "", "invalid"])(
+        'should return false for "%s"',
+        (value) => {
+          process.env.HUGO_NO_EXTENDED = value;
+          const config = getEnvConfig();
+          expect(config.forceStandard).toBe(false);
+        },
+      );
 
       it("should work with HUGO_FORCE_STANDARD alias", () => {
         process.env.HUGO_FORCE_STANDARD = "1";

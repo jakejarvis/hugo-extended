@@ -2,30 +2,50 @@
   "name": "hugo-extended",
   "version": "0.171.2",
   "description": "✏️ Plug-and-play binary wrapper for Hugo Extended, the awesomest static-site generator.",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/jakejarvis/hugo-extended.git"
-  },
+  "keywords": [
+    "bin",
+    "binary",
+    "blog",
+    "cli",
+    "front-end",
+    "frontmatter",
+    "go",
+    "gohugoio",
+    "golang",
+    "hugo",
+    "hugo extended",
+    "markdown",
+    "ssg",
+    "static",
+    "static site generator",
+    "static-site",
+    "wrapper"
+  ],
   "bugs": {
     "url": "https://github.com/jakejarvis/hugo-extended/issues"
   },
+  "license": "MIT",
   "author": {
     "name": "Jake Jarvis",
     "email": "jake@jarv.is",
     "url": "https://github.com/jakejarvis"
   },
-  "publishConfig": {
-    "access": "public"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jakejarvis/hugo-extended.git"
   },
-  "type": "module",
-  "main": "./dist/hugo.mjs",
-  "module": "./dist/hugo.mjs",
-  "types": "./dist/hugo.d.mts",
   "bin": {
     "hugo": "dist/cli.mjs",
     "hugo-extended": "dist/cli.mjs"
   },
+  "files": [
+    "dist",
+    "postinstall.js"
+  ],
+  "type": "module",
+  "main": "./dist/hugo.mjs",
+  "module": "./dist/hugo.mjs",
+  "types": "./dist/hugo.d.mts",
   "exports": {
     ".": {
       "types": "./dist/hugo.d.mts",
@@ -37,17 +57,17 @@
       "default": "./dist/generated/types.mjs"
     }
   },
-  "files": [
-    "dist",
-    "postinstall.js"
-  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsdown",
     "dev": "tsdown --watch",
     "generate-types": "bun scripts/generate-types.ts",
-    "lint": "biome check",
-    "lint:fix": "biome check --write",
-    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:unit": "vitest run tests/unit",
@@ -58,40 +78,22 @@
     "prepublishOnly": "npm run generate-types && npm run build"
   },
   "dependencies": {
-    "adm-zip": "^0.5.17",
-    "tar": "^7.5.15"
+    "adm-zip": "^0.6.1",
+    "tar": "^8.1.5"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.4.15",
-    "@types/adm-zip": "^0.5.8",
-    "@types/node": "^25.9.1",
-    "@types/tar": "^6.1.13",
-    "@vitest/coverage-v8": "^4.1.7",
-    "tinyexec": "^1.2.2",
-    "tsdown": "^0.22.0",
-    "typescript": "^6.0.3",
-    "vitest": "^4.1.7"
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "tinyexec": "^1.5.1",
+    "tsdown": "^0.23.8",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=18.17"
-  },
-  "keywords": [
-    "hugo",
-    "hugo extended",
-    "gohugoio",
-    "cli",
-    "front-end",
-    "bin",
-    "binary",
-    "wrapper",
-    "static site generator",
-    "static-site",
-    "ssg",
-    "static",
-    "markdown",
-    "blog",
-    "frontmatter",
-    "go",
-    "golang"
-  ]
+    "node": ">=22"
+  }
 }

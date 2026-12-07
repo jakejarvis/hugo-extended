@@ -16,6 +16,7 @@ import {
   getPkgVersion,
   getReleaseFilename,
   getReleaseUrl,
+  hasSeparateExtendedBuild,
   isExtended,
   logger,
 } from "./utils";
@@ -117,9 +118,7 @@ export function extractPkg(pkgPath: string, destDir: string): void {
     const hugoPayload = path.join(expansionDir, "Payload", "hugo");
 
     if (!fs.existsSync(hugoPayload)) {
-      throw new Error(
-        "Could not find hugo binary in expanded .pkg. Expected path: */Payload/hugo",
-      );
+      throw new Error("Could not find hugo binary in expanded .pkg. Expected path: */Payload/hugo");
     }
 
     // Copy the binary to the destination
@@ -167,14 +166,13 @@ async function verifyChecksum(
   const actualChecksum = hash.digest("hex");
 
   if (actualChecksum !== expectedChecksum) {
-    throw new Error(
-      `Checksum mismatch! Expected ${expectedChecksum}, got ${actualChecksum}`,
-    );
+    throw new Error(`Checksum mismatch! Expected ${expectedChecksum}, got ${actualChecksum}`);
   }
 }
 
 /**
  * Downloads, verifies, and installs Hugo (Extended when available) for the current platform.
+ * As of v0.170.0, Hugo has a single build that includes every Extended feature.
  *
  * This function handles the complete installation process:
  * - Determines the correct Hugo release file for the current platform and architecture
@@ -190,7 +188,7 @@ async function verifyChecksum(
  *
  * Environment variables that affect installation:
  * - HUGO_OVERRIDE_VERSION: Install a different Hugo version
- * - HUGO_NO_EXTENDED: Force vanilla Hugo instead of Extended
+ * - HUGO_NO_EXTENDED: Force vanilla Hugo instead of Extended (no effect on v0.170.0+)
  * - HUGO_MIRROR_BASE_URL: Custom download mirror
  * - HUGO_SKIP_CHECKSUM: Skip SHA-256 verification
  * - HUGO_QUIET: Suppress progress output
@@ -213,7 +211,8 @@ async function install(): Promise<string> {
       );
     }
 
-    if (!isExtended(releaseFile)) {
+    // Since v0.170.0 the standard build includes every Extended feature.
+    if (hasSeparateExtendedBuild(version) && !isExtended(releaseFile)) {
       if (envConfig.forceStandard) {
         logger.info("Installing vanilla Hugo (HUGO_NO_EXTENDED is set).");
       } else {
@@ -237,9 +236,7 @@ async function install(): Promise<string> {
     await downloadFile(releaseUrl, downloadPath);
 
     if (envConfig.skipChecksum) {
-      logger.warn(
-        "Skipping checksum verification (HUGO_SKIP_CHECKSUM is set).",
-      );
+      logger.warn("Skipping checksum verification (HUGO_SKIP_CHECKSUM is set).");
     } else {
       logger.info("🕵️ Verifying checksum...");
       await verifyChecksum(downloadPath, checksumUrl, releaseFile);

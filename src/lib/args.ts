@@ -166,11 +166,8 @@ export function buildArgs(
         break;
 
       case "string":
-        args.push(flagName, String(value));
-        break;
-
       case "number":
-        args.push(flagName, String(value));
+        args.push(flagName, toArgValue(key, value));
         break;
 
       case "string[]":
@@ -197,14 +194,32 @@ export function buildArgs(
 }
 
 /**
+ * Stringify a scalar option value for use as a CLI argument.
+ *
+ * @param key - The option name (for error messages).
+ * @param value - The option value.
+ * @returns The value as a string.
+ * @throws {TypeError} If the value is not a scalar (e.g. an object), which has no CLI form.
+ */
+function toArgValue(key: string, value: unknown): string {
+  if (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean" ||
+    typeof value === "bigint"
+  ) {
+    return String(value);
+  }
+  throw new TypeError(`Invalid value for option "${key}": expected a string, number, or boolean`);
+}
+
+/**
  * Infer the kind of a value when we don't have spec information.
  *
  * @param value - The value to inspect.
  * @returns The inferred flag kind.
  */
-function inferKind(
-  value: unknown,
-): "boolean" | "string" | "number" | "string[]" | "number[]" {
+function inferKind(value: unknown): "boolean" | "string" | "number" | "string[]" | "number[]" {
   if (typeof value === "boolean") return "boolean";
   if (typeof value === "number") return "number";
   if (Array.isArray(value)) {

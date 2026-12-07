@@ -3,11 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, assert, beforeEach, describe, expect, it } from "vitest";
-import {
-  extractPkg,
-  getArchiveType,
-  parseChecksumFile,
-} from "../../src/lib/install";
+import { extractPkg, getArchiveType, parseChecksumFile } from "../../src/lib/install";
 import { getReleaseFilename } from "../../src/lib/utils";
 
 /**
@@ -28,8 +24,7 @@ describe("Installation Logic", () => {
       // Expected SHA-256 hash for "Hello, Hugo!"
       // Computed via: echo -n "Hello, Hugo!" | sha256sum
       // Cross-verified by computing with a second method below
-      const expectedHash =
-        "766a2e18bc3e2f7e217b4566b7988ca3a28e1de8cd70d995219088497a0830e5";
+      const expectedHash = "766a2e18bc3e2f7e217b4566b7988ca3a28e1de8cd70d995219088497a0830e5";
 
       expect(digest).toBe(expectedHash);
       expect(digest).toHaveLength(64);
@@ -52,15 +47,9 @@ ghi345jkl678  hugo_0.154.3_windows-amd64.zip
       const checksums = parseChecksumFile(checksumContent);
 
       expect(checksums.size).toBe(3);
-      expect(checksums.get("hugo_0.154.3_linux-amd64.tar.gz")).toBe(
-        "abc123def456",
-      );
-      expect(checksums.get("hugo_extended_0.154.3_linux-amd64.tar.gz")).toBe(
-        "def789abc012",
-      );
-      expect(checksums.get("hugo_0.154.3_windows-amd64.zip")).toBe(
-        "ghi345jkl678",
-      );
+      expect(checksums.get("hugo_0.154.3_linux-amd64.tar.gz")).toBe("abc123def456");
+      expect(checksums.get("hugo_extended_0.154.3_linux-amd64.tar.gz")).toBe("def789abc012");
+      expect(checksums.get("hugo_0.154.3_windows-amd64.zip")).toBe("ghi345jkl678");
     });
 
     it("should find correct checksum for a given filename", () => {
@@ -71,9 +60,7 @@ ghi345jkl678  hugo_0.154.3_windows-amd64.zip
 `;
       const checksums = parseChecksumFile(checksumContent);
 
-      expect(checksums.get("hugo_extended_0.154.3_linux-amd64.tar.gz")).toBe(
-        "def789abc012",
-      );
+      expect(checksums.get("hugo_extended_0.154.3_linux-amd64.tar.gz")).toBe("def789abc012");
     });
 
     it("should return undefined when filename not in checksums", () => {
@@ -113,21 +100,15 @@ f0e9d8c7b6a5432109876543210fedcba0987654321fedcba0987654321fedc  hugo_extended_0
 
   describe("getArchiveType", () => {
     it("should identify zip files", () => {
-      expect(getArchiveType("hugo_extended_0.154.3_windows-amd64.zip")).toBe(
-        "zip",
-      );
+      expect(getArchiveType("hugo_extended_0.154.3_windows-amd64.zip")).toBe("zip");
     });
 
     it("should identify tar.gz files", () => {
-      expect(getArchiveType("hugo_extended_0.154.3_linux-amd64.tar.gz")).toBe(
-        "tar.gz",
-      );
+      expect(getArchiveType("hugo_extended_0.154.3_linux-amd64.tar.gz")).toBe("tar.gz");
     });
 
     it("should identify pkg files", () => {
-      expect(getArchiveType("hugo_extended_0.154.3_darwin-universal.pkg")).toBe(
-        "pkg",
-      );
+      expect(getArchiveType("hugo_extended_0.154.3_darwin-universal.pkg")).toBe("pkg");
     });
 
     it("should return null for unknown extensions", () => {
@@ -138,37 +119,25 @@ f0e9d8c7b6a5432109876543210fedcba0987654321fedcba0987654321fedc  hugo_extended_0
 
     it("should correctly detect archive type for all platform release filenames", () => {
       // Windows x64 -> zip
-      expect(getArchiveType("hugo_extended_0.154.3_windows-amd64.zip")).toBe(
-        "zip",
-      );
+      expect(getArchiveType("hugo_extended_0.154.3_windows-amd64.zip")).toBe("zip");
 
       // Windows arm64 -> zip
       expect(getArchiveType("hugo_0.154.3_windows-arm64.zip")).toBe("zip");
 
       // Linux x64 -> tar.gz
-      expect(getArchiveType("hugo_extended_0.154.3_linux-amd64.tar.gz")).toBe(
-        "tar.gz",
-      );
+      expect(getArchiveType("hugo_extended_0.154.3_linux-amd64.tar.gz")).toBe("tar.gz");
 
       // Linux arm64 -> tar.gz
-      expect(getArchiveType("hugo_extended_0.154.3_linux-arm64.tar.gz")).toBe(
-        "tar.gz",
-      );
+      expect(getArchiveType("hugo_extended_0.154.3_linux-arm64.tar.gz")).toBe("tar.gz");
 
       // macOS -> pkg
-      expect(getArchiveType("hugo_extended_0.154.3_darwin-universal.pkg")).toBe(
-        "pkg",
-      );
+      expect(getArchiveType("hugo_extended_0.154.3_darwin-universal.pkg")).toBe("pkg");
 
       // FreeBSD -> tar.gz
-      expect(getArchiveType("hugo_0.154.3_freebsd-amd64.tar.gz")).toBe(
-        "tar.gz",
-      );
+      expect(getArchiveType("hugo_0.154.3_freebsd-amd64.tar.gz")).toBe("tar.gz");
 
       // OpenBSD -> tar.gz
-      expect(getArchiveType("hugo_0.154.3_openbsd-amd64.tar.gz")).toBe(
-        "tar.gz",
-      );
+      expect(getArchiveType("hugo_0.154.3_openbsd-amd64.tar.gz")).toBe("tar.gz");
     });
   });
 
@@ -179,7 +148,7 @@ f0e9d8c7b6a5432109876543210fedcba0987654321fedcba0987654321fedc  hugo_extended_0
         const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "hugo-test-"));
         try {
           const nonExistentPkg = path.join(tempDir, "nonexistent.pkg");
-          expect(() => extractPkg(nonExistentPkg, tempDir)).toThrow();
+          expect(() => extractPkg(nonExistentPkg, tempDir)).toThrow(/pkgutil/);
         } finally {
           fs.rmSync(tempDir, { recursive: true, force: true });
         }
@@ -196,7 +165,7 @@ f0e9d8c7b6a5432109876543210fedcba0987654321fedcba0987654321fedc  hugo_extended_0
           const fakePkg = path.join(tempDir, "fake.pkg");
           fs.writeFileSync(fakePkg, "not a real pkg");
 
-          expect(() => extractPkg(fakePkg, tempDir)).toThrow();
+          expect(() => extractPkg(fakePkg, tempDir)).toThrow(/pkgutil/);
         } finally {
           fs.rmSync(tempDir, { recursive: true, force: true });
         }
@@ -211,7 +180,7 @@ f0e9d8c7b6a5432109876543210fedcba0987654321fedcba0987654321fedc  hugo_extended_0
         try {
           const fakePkg = path.join(tempDir, "fake.pkg");
           fs.writeFileSync(fakePkg, "");
-          expect(() => extractPkg(fakePkg, tempDir)).toThrow();
+          expect(() => extractPkg(fakePkg, tempDir)).toThrow(/pkgutil/);
         } finally {
           fs.rmSync(tempDir, { recursive: true, force: true });
         }

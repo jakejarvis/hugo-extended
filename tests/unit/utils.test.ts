@@ -6,6 +6,7 @@ import {
   getChecksumFilename,
   getReleaseFilename,
   getReleaseUrl,
+  hasSeparateExtendedBuild,
   isExtended,
   logger,
   usesMacOSPkg,
@@ -34,6 +35,21 @@ describe("utils", () => {
     it("should handle versions with different segment counts", () => {
       expect(compareVersions("0.153", "0.153.0")).toBe(0);
       expect(compareVersions("0.153.0.1", "0.153.0")).toBe(1);
+    });
+  });
+
+  describe("hasSeparateExtendedBuild", () => {
+    it("should return true for versions before v0.170.0", () => {
+      expect(hasSeparateExtendedBuild("0.169.0")).toBe(true);
+      expect(hasSeparateExtendedBuild("0.154.3")).toBe(true);
+      expect(hasSeparateExtendedBuild("0.139.0")).toBe(true);
+    });
+
+    it("should return false for v0.170.0 and later", () => {
+      expect(hasSeparateExtendedBuild("0.170.0")).toBe(false);
+      expect(hasSeparateExtendedBuild("0.171.0")).toBe(false);
+      expect(hasSeparateExtendedBuild("0.172.3")).toBe(false);
+      expect(hasSeparateExtendedBuild("1.0.0")).toBe(false);
     });
   });
 
@@ -103,41 +119,31 @@ describe("utils", () => {
       it("should return universal pkg for darwin x64 (v0.153.0+)", () => {
         Object.defineProperty(process, "platform", { value: "darwin" });
         Object.defineProperty(process, "arch", { value: "x64" });
-        expect(getReleaseFilename("0.154.3")).toBe(
-          "hugo_extended_0.154.3_darwin-universal.pkg",
-        );
+        expect(getReleaseFilename("0.154.3")).toBe("hugo_extended_0.154.3_darwin-universal.pkg");
       });
 
       it("should return universal pkg for darwin arm64 (v0.153.0+)", () => {
         Object.defineProperty(process, "platform", { value: "darwin" });
         Object.defineProperty(process, "arch", { value: "arm64" });
-        expect(getReleaseFilename("0.154.3")).toBe(
-          "hugo_extended_0.154.3_darwin-universal.pkg",
-        );
+        expect(getReleaseFilename("0.154.3")).toBe("hugo_extended_0.154.3_darwin-universal.pkg");
       });
 
       it("should return universal tar.gz for darwin x64 (pre-v0.153.0)", () => {
         Object.defineProperty(process, "platform", { value: "darwin" });
         Object.defineProperty(process, "arch", { value: "x64" });
-        expect(getReleaseFilename("0.152.0")).toBe(
-          "hugo_extended_0.152.0_darwin-universal.tar.gz",
-        );
+        expect(getReleaseFilename("0.152.0")).toBe("hugo_extended_0.152.0_darwin-universal.tar.gz");
       });
 
       it("should return universal tar.gz for darwin arm64 (pre-v0.153.0)", () => {
         Object.defineProperty(process, "platform", { value: "darwin" });
         Object.defineProperty(process, "arch", { value: "arm64" });
-        expect(getReleaseFilename("0.139.0")).toBe(
-          "hugo_extended_0.139.0_darwin-universal.tar.gz",
-        );
+        expect(getReleaseFilename("0.139.0")).toBe("hugo_extended_0.139.0_darwin-universal.tar.gz");
       });
 
       it("should return pkg at version boundary (v0.153.0)", () => {
         Object.defineProperty(process, "platform", { value: "darwin" });
         Object.defineProperty(process, "arch", { value: "arm64" });
-        expect(getReleaseFilename("0.153.0")).toBe(
-          "hugo_extended_0.153.0_darwin-universal.pkg",
-        );
+        expect(getReleaseFilename("0.153.0")).toBe("hugo_extended_0.153.0_darwin-universal.pkg");
       });
     });
 
@@ -145,17 +151,13 @@ describe("utils", () => {
       it("should return extended zip for win32 x64", () => {
         Object.defineProperty(process, "platform", { value: "win32" });
         Object.defineProperty(process, "arch", { value: "x64" });
-        expect(getReleaseFilename("0.154.3")).toBe(
-          "hugo_extended_0.154.3_windows-amd64.zip",
-        );
+        expect(getReleaseFilename("0.154.3")).toBe("hugo_extended_0.154.3_windows-amd64.zip");
       });
 
       it("should return vanilla zip for win32 arm64 (no extended support)", () => {
         Object.defineProperty(process, "platform", { value: "win32" });
         Object.defineProperty(process, "arch", { value: "arm64" });
-        expect(getReleaseFilename("0.154.3")).toBe(
-          "hugo_0.154.3_windows-arm64.zip",
-        );
+        expect(getReleaseFilename("0.154.3")).toBe("hugo_0.154.3_windows-arm64.zip");
       });
     });
 
@@ -163,17 +165,39 @@ describe("utils", () => {
       it("should return extended tar.gz for linux x64", () => {
         Object.defineProperty(process, "platform", { value: "linux" });
         Object.defineProperty(process, "arch", { value: "x64" });
-        expect(getReleaseFilename("0.154.3")).toBe(
-          "hugo_extended_0.154.3_linux-amd64.tar.gz",
-        );
+        expect(getReleaseFilename("0.154.3")).toBe("hugo_extended_0.154.3_linux-amd64.tar.gz");
       });
 
       it("should return extended tar.gz for linux arm64", () => {
         Object.defineProperty(process, "platform", { value: "linux" });
         Object.defineProperty(process, "arch", { value: "arm64" });
-        expect(getReleaseFilename("0.154.3")).toBe(
-          "hugo_extended_0.154.3_linux-arm64.tar.gz",
-        );
+        expect(getReleaseFilename("0.154.3")).toBe("hugo_extended_0.154.3_linux-arm64.tar.gz");
+      });
+    });
+
+    describe("v0.170.0+ (single build, no separate Extended edition)", () => {
+      it.each([
+        ["darwin", "x64", "hugo_0.171.0_darwin-universal.pkg"],
+        ["darwin", "arm64", "hugo_0.171.0_darwin-universal.pkg"],
+        ["win32", "x64", "hugo_0.171.0_windows-amd64.zip"],
+        ["linux", "x64", "hugo_0.171.0_linux-amd64.tar.gz"],
+        ["linux", "arm64", "hugo_0.171.0_linux-arm64.tar.gz"],
+      ])("should return the standard release for %s %s", (platform, arch, expected) => {
+        Object.defineProperty(process, "platform", { value: platform });
+        Object.defineProperty(process, "arch", { value: arch });
+        expect(getReleaseFilename("0.171.0")).toBe(expected);
+      });
+
+      it("should return the standard release at the boundary (v0.170.0)", () => {
+        Object.defineProperty(process, "platform", { value: "darwin" });
+        Object.defineProperty(process, "arch", { value: "arm64" });
+        expect(getReleaseFilename("0.170.0")).toBe("hugo_0.170.0_darwin-universal.pkg");
+      });
+
+      it("should still return Extended just before the boundary (v0.169.0)", () => {
+        Object.defineProperty(process, "platform", { value: "darwin" });
+        Object.defineProperty(process, "arch", { value: "arm64" });
+        expect(getReleaseFilename("0.169.0")).toBe("hugo_extended_0.169.0_darwin-universal.pkg");
       });
     });
 
@@ -181,17 +205,13 @@ describe("utils", () => {
       it("should return vanilla tar.gz for freebsd x64", () => {
         Object.defineProperty(process, "platform", { value: "freebsd" });
         Object.defineProperty(process, "arch", { value: "x64" });
-        expect(getReleaseFilename("0.154.3")).toBe(
-          "hugo_0.154.3_freebsd-amd64.tar.gz",
-        );
+        expect(getReleaseFilename("0.154.3")).toBe("hugo_0.154.3_freebsd-amd64.tar.gz");
       });
 
       it("should return vanilla tar.gz for openbsd x64", () => {
         Object.defineProperty(process, "platform", { value: "openbsd" });
         Object.defineProperty(process, "arch", { value: "x64" });
-        expect(getReleaseFilename("0.154.3")).toBe(
-          "hugo_0.154.3_openbsd-amd64.tar.gz",
-        );
+        expect(getReleaseFilename("0.154.3")).toBe("hugo_0.154.3_openbsd-amd64.tar.gz");
       });
     });
 
@@ -230,9 +250,7 @@ describe("utils", () => {
   describe("isExtended", () => {
     it("should return true for extended releases", () => {
       expect(isExtended("hugo_extended_0.154.3_linux-amd64.tar.gz")).toBe(true);
-      expect(isExtended("hugo_extended_0.154.3_darwin-universal.pkg")).toBe(
-        true,
-      );
+      expect(isExtended("hugo_extended_0.154.3_darwin-universal.pkg")).toBe(true);
       expect(isExtended("hugo_extended_0.154.3_windows-amd64.zip")).toBe(true);
     });
 
@@ -260,9 +278,7 @@ describe("utils", () => {
     });
 
     it("should return correct GitHub release URL", () => {
-      expect(
-        getReleaseUrl("0.154.3", "hugo_extended_0.154.3_linux-amd64.tar.gz"),
-      ).toBe(
+      expect(getReleaseUrl("0.154.3", "hugo_extended_0.154.3_linux-amd64.tar.gz")).toBe(
         "https://github.com/gohugoio/hugo/releases/download/v0.154.3/hugo_extended_0.154.3_linux-amd64.tar.gz",
       );
     });
@@ -275,18 +291,14 @@ describe("utils", () => {
 
     it("should use custom base URL when HUGO_MIRROR_BASE_URL is set", () => {
       process.env.HUGO_MIRROR_BASE_URL = "https://mirror.example.com/hugo";
-      expect(
-        getReleaseUrl("0.154.3", "hugo_extended_0.154.3_linux-amd64.tar.gz"),
-      ).toBe(
+      expect(getReleaseUrl("0.154.3", "hugo_extended_0.154.3_linux-amd64.tar.gz")).toBe(
         "https://mirror.example.com/hugo/hugo_extended_0.154.3_linux-amd64.tar.gz",
       );
     });
 
     it("should strip trailing slash from custom base URL", () => {
       process.env.HUGO_MIRROR_BASE_URL = "https://mirror.example.com/hugo/";
-      expect(
-        getReleaseUrl("0.154.3", "hugo_extended_0.154.3_linux-amd64.tar.gz"),
-      ).toBe(
+      expect(getReleaseUrl("0.154.3", "hugo_extended_0.154.3_linux-amd64.tar.gz")).toBe(
         "https://mirror.example.com/hugo/hugo_extended_0.154.3_linux-amd64.tar.gz",
       );
     });
@@ -326,45 +338,35 @@ describe("utils", () => {
       Object.defineProperty(process, "platform", { value: "darwin" });
       Object.defineProperty(process, "arch", { value: "arm64" });
       process.env.HUGO_NO_EXTENDED = "1";
-      expect(getReleaseFilename("0.154.3")).toBe(
-        "hugo_0.154.3_darwin-universal.pkg",
-      );
+      expect(getReleaseFilename("0.154.3")).toBe("hugo_0.154.3_darwin-universal.pkg");
     });
 
     it("should return vanilla Hugo tar.gz when HUGO_NO_EXTENDED is set on macOS (pre-v0.153.0)", () => {
       Object.defineProperty(process, "platform", { value: "darwin" });
       Object.defineProperty(process, "arch", { value: "arm64" });
       process.env.HUGO_NO_EXTENDED = "1";
-      expect(getReleaseFilename("0.152.0")).toBe(
-        "hugo_0.152.0_darwin-universal.tar.gz",
-      );
+      expect(getReleaseFilename("0.152.0")).toBe("hugo_0.152.0_darwin-universal.tar.gz");
     });
 
     it("should return vanilla Hugo when HUGO_NO_EXTENDED is set on Linux", () => {
       Object.defineProperty(process, "platform", { value: "linux" });
       Object.defineProperty(process, "arch", { value: "x64" });
       process.env.HUGO_NO_EXTENDED = "1";
-      expect(getReleaseFilename("0.154.3")).toBe(
-        "hugo_0.154.3_linux-amd64.tar.gz",
-      );
+      expect(getReleaseFilename("0.154.3")).toBe("hugo_0.154.3_linux-amd64.tar.gz");
     });
 
     it("should return vanilla Hugo when HUGO_NO_EXTENDED is set on Windows", () => {
       Object.defineProperty(process, "platform", { value: "win32" });
       Object.defineProperty(process, "arch", { value: "x64" });
       process.env.HUGO_NO_EXTENDED = "1";
-      expect(getReleaseFilename("0.154.3")).toBe(
-        "hugo_0.154.3_windows-amd64.zip",
-      );
+      expect(getReleaseFilename("0.154.3")).toBe("hugo_0.154.3_windows-amd64.zip");
     });
 
     it("should work with HUGO_FORCE_STANDARD alias", () => {
       Object.defineProperty(process, "platform", { value: "linux" });
       Object.defineProperty(process, "arch", { value: "arm64" });
       process.env.HUGO_FORCE_STANDARD = "true";
-      expect(getReleaseFilename("0.154.3")).toBe(
-        "hugo_0.154.3_linux-arm64.tar.gz",
-      );
+      expect(getReleaseFilename("0.154.3")).toBe("hugo_0.154.3_linux-arm64.tar.gz");
     });
   });
 

@@ -3,9 +3,8 @@ import hugo, { execWithOutput } from "../../src/hugo";
 
 describe("Hugo Commands Integration", () => {
   beforeAll(async () => {
-    // Ensure Hugo is installed
-    const bin = await hugo();
-    expect(bin).toBeTruthy();
+    // Ensure Hugo is installed (throws if the binary can't be resolved)
+    await hugo();
   });
 
   describe("version command", () => {
