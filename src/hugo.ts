@@ -107,11 +107,7 @@ export async function exec<C extends HugoCommand>(
     opts = positionalArgsOrOptions;
   }
 
-  const args = buildArgs(
-    command,
-    positionalArgs,
-    opts as Record<string, unknown>,
-  );
+  const args = buildArgs(command, positionalArgs, opts as Record<string, unknown>);
 
   return new Promise((resolve, reject) => {
     const child = spawn(bin, args, { stdio: "inherit" });
@@ -175,11 +171,7 @@ export async function execWithOutput<C extends HugoCommand>(
     opts = positionalArgsOrOptions;
   }
 
-  const args = buildArgs(
-    command,
-    positionalArgs,
-    opts as Record<string, unknown>,
-  );
+  const args = buildArgs(command, positionalArgs, opts as Record<string, unknown>);
 
   return new Promise((resolve, reject) => {
     const stdoutChunks: Buffer[] = [];
@@ -207,9 +199,7 @@ export async function execWithOutput<C extends HugoCommand>(
         resolve({ stdout, stderr });
       } else {
         reject(
-          new Error(
-            `Hugo command failed with exit code ${code}${stderr ? `\n${stderr}` : ""}`,
-          ),
+          new Error(`Hugo command failed with exit code ${code}${stderr ? `\n${stderr}` : ""}`),
         );
       }
     });
@@ -247,14 +237,11 @@ export const hugo = {
 
   /** Generate shell completion scripts */
   completion: {
-    bash: (options?: HugoOptionsFor<"completion bash">) =>
-      exec("completion bash", options),
-    fish: (options?: HugoOptionsFor<"completion fish">) =>
-      exec("completion fish", options),
+    bash: (options?: HugoOptionsFor<"completion bash">) => exec("completion bash", options),
+    fish: (options?: HugoOptionsFor<"completion fish">) => exec("completion fish", options),
     powershell: (options?: HugoOptionsFor<"completion powershell">) =>
       exec("completion powershell", options),
-    zsh: (options?: HugoOptionsFor<"completion zsh">) =>
-      exec("completion zsh", options),
+    zsh: (options?: HugoOptionsFor<"completion zsh">) => exec("completion zsh", options),
   },
 
   /** Print Hugo configuration */
@@ -262,12 +249,9 @@ export const hugo = {
 
   /** Convert content to different formats */
   convert: {
-    toJSON: (options?: HugoOptionsFor<"convert toJSON">) =>
-      exec("convert toJSON", options),
-    toTOML: (options?: HugoOptionsFor<"convert toTOML">) =>
-      exec("convert toTOML", options),
-    toYAML: (options?: HugoOptionsFor<"convert toYAML">) =>
-      exec("convert toYAML", options),
+    toJSON: (options?: HugoOptionsFor<"convert toJSON">) => exec("convert toJSON", options),
+    toTOML: (options?: HugoOptionsFor<"convert toTOML">) => exec("convert toTOML", options),
+    toYAML: (options?: HugoOptionsFor<"convert toYAML">) => exec("convert toYAML", options),
   },
 
   /** Print Hugo environment info */
@@ -281,48 +265,35 @@ export const hugo = {
 
   /** Import your site from others */
   import: {
-    jekyll: (options?: HugoOptionsFor<"import jekyll">) =>
-      exec("import jekyll", options),
+    jekyll: (options?: HugoOptionsFor<"import jekyll">) => exec("import jekyll", options),
   },
 
   /** List various types of content */
   list: {
     all: (options?: HugoOptionsFor<"list all">) => exec("list all", options),
-    drafts: (options?: HugoOptionsFor<"list drafts">) =>
-      exec("list drafts", options),
-    expired: (options?: HugoOptionsFor<"list expired">) =>
-      exec("list expired", options),
-    future: (options?: HugoOptionsFor<"list future">) =>
-      exec("list future", options),
-    published: (options?: HugoOptionsFor<"list published">) =>
-      exec("list published", options),
+    drafts: (options?: HugoOptionsFor<"list drafts">) => exec("list drafts", options),
+    expired: (options?: HugoOptionsFor<"list expired">) => exec("list expired", options),
+    future: (options?: HugoOptionsFor<"list future">) => exec("list future", options),
+    published: (options?: HugoOptionsFor<"list published">) => exec("list published", options),
   },
 
   /** Module operations */
   mod: {
-    clean: (options?: HugoOptionsFor<"mod clean">) =>
-      exec("mod clean", options),
+    clean: (options?: HugoOptionsFor<"mod clean">) => exec("mod clean", options),
     get: (options?: HugoOptionsFor<"mod get">) => exec("mod get", options),
-    graph: (options?: HugoOptionsFor<"mod graph">) =>
-      exec("mod graph", options),
+    graph: (options?: HugoOptionsFor<"mod graph">) => exec("mod graph", options),
     init: (options?: HugoOptionsFor<"mod init">) => exec("mod init", options),
     npm: {
-      pack: (options?: HugoOptionsFor<"mod npm pack">) =>
-        exec("mod npm pack", options),
+      pack: (options?: HugoOptionsFor<"mod npm pack">) => exec("mod npm pack", options),
     },
     tidy: (options?: HugoOptionsFor<"mod tidy">) => exec("mod tidy", options),
-    vendor: (options?: HugoOptionsFor<"mod vendor">) =>
-      exec("mod vendor", options),
-    verify: (options?: HugoOptionsFor<"mod verify">) =>
-      exec("mod verify", options),
+    vendor: (options?: HugoOptionsFor<"mod vendor">) => exec("mod vendor", options),
+    verify: (options?: HugoOptionsFor<"mod verify">) => exec("mod verify", options),
   },
 
   /** Create new content */
   new: Object.assign(
-    (
-      pathOrOptions?: string | HugoOptionsFor<"new">,
-      options?: HugoOptionsFor<"new">,
-    ) => {
+    (pathOrOptions?: string | HugoOptionsFor<"new">, options?: HugoOptionsFor<"new">) => {
       if (typeof pathOrOptions === "string") {
         return exec("new", [pathOrOptions], options);
       }

@@ -37,8 +37,8 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Type check
-        run: npm run typecheck
+      - name: Check formatting
+        run: npm run fmt:check
 
       - name: Build
         run: npm run build

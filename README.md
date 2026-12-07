@@ -12,7 +12,7 @@
 - 📦 **Version-locked** — Package version matches Hugo version (e.g., `hugo-extended@0.140.0` = Hugo v0.140.0)
 - 🔒 **Type-safe API** — Full TypeScript support with autocomplete for all Hugo commands and flags
 - ⚡ **Multiple APIs** — Use CLI, function-based, or builder-style APIs
-- 🎯 **Extended by default** — Automatically uses Hugo Extended on supported platforms
+- 🎯 **Extended by default** — Every feature of Hugo Extended, on every supported platform
 
 ## Installation
 
@@ -38,10 +38,9 @@ These integrate seamlessly with Hugo's [built-in PostCSS pipes](https://gohugo.i
 
 ### CLI Usage
 
-The simplest way — just run `hugo` commands directly:
+The simplest way — just run `hugo` commands directly from `package.json`:
 
-```jsonc
-// package.json
+```json
 {
   "scripts": {
     "dev": "hugo server --buildDrafts",
@@ -184,47 +183,49 @@ await hugo.server({ port: 3000 });
 
 All Hugo commands are fully typed with autocomplete:
 
-| Command | Builder Method | Description |
-|---------|---------------|-------------|
-| `build` | `hugo.build()` | Build your site |
-| `server` | `hugo.server()` | Start dev server |
-| `new` | `hugo.new()` | Create new content |
-| `mod get` | `hugo.mod.get()` | Download modules |
-| `mod tidy` | `hugo.mod.tidy()` | Clean go.mod/go.sum |
-| `mod clean` | `hugo.mod.clean()` | Clean module cache |
-| `mod vendor` | `hugo.mod.vendor()` | Vendor dependencies |
-| `list all` | `hugo.list.all()` | List all content |
-| `list drafts` | `hugo.list.drafts()` | List draft content |
-| `config` | `hugo.config()` | Print configuration |
-| `version` | `hugo.version()` | Print version |
-| `env` | `hugo.env()` | Print environment |
-| ... | ... | [All Hugo commands supported](https://gohugo.io/commands/) |
+| Command       | Builder Method       | Description                                                |
+| ------------- | -------------------- | ---------------------------------------------------------- |
+| `build`       | `hugo.build()`       | Build your site                                            |
+| `server`      | `hugo.server()`      | Start dev server                                           |
+| `new`         | `hugo.new()`         | Create new content                                         |
+| `mod get`     | `hugo.mod.get()`     | Download modules                                           |
+| `mod tidy`    | `hugo.mod.tidy()`    | Clean go.mod/go.sum                                        |
+| `mod clean`   | `hugo.mod.clean()`   | Clean module cache                                         |
+| `mod vendor`  | `hugo.mod.vendor()`  | Vendor dependencies                                        |
+| `list all`    | `hugo.list.all()`    | List all content                                           |
+| `list drafts` | `hugo.list.drafts()` | List draft content                                         |
+| `config`      | `hugo.config()`      | Print configuration                                        |
+| `version`     | `hugo.version()`     | Print version                                              |
+| `env`         | `hugo.env()`         | Print environment                                          |
+| ...           | ...                  | [All Hugo commands supported](https://gohugo.io/commands/) |
 
 ## Platform Support
 
-Hugo Extended is automatically used on supported platforms:
+As of [v0.170.0](https://github.com/gohugoio/hugo/releases/tag/v0.170.0), Hugo ships a single build that includes every feature that used to require Hugo Extended ([LibSass was removed](https://github.com/gohugoio/hugo/pull/15503) in favor of Dart Sass). Every supported platform gets the full feature set, and `HUGO_NO_EXTENDED` has no effect.
 
-| Platform | Architecture | Hugo Extended |
-|----------|-------------|---------------|
-| macOS | x64, ARM64 | ✅ |
-| Linux | x64, ARM64 | ✅ |
-| Windows | x64 | ✅ |
-| Windows | ARM64 | ❌ (vanilla Hugo) |
-| FreeBSD | x64 | ❌ (vanilla Hugo) |
+When installing an older Hugo version with `HUGO_OVERRIDE_VERSION`, Hugo Extended is used where available:
+
+| Platform | Architecture | Hugo Extended     |
+| -------- | ------------ | ----------------- |
+| macOS    | x64, ARM64   | ✅                |
+| Linux    | x64, ARM64   | ✅                |
+| Windows  | x64          | ✅                |
+| Windows  | ARM64        | ❌ (vanilla Hugo) |
+| FreeBSD  | x64          | ❌ (vanilla Hugo) |
 
 ## Environment Variables
 
 Customize installation and runtime behavior with these environment variables:
 
-| Variable | Description |
-|----------|-------------|
-| `HUGO_OVERRIDE_VERSION` | Install a specific Hugo version instead of the package version. Example: `HUGO_OVERRIDE_VERSION=0.139.0 npm install` |
-| `HUGO_NO_EXTENDED` | Force vanilla Hugo instead of Extended edition. Example: `HUGO_NO_EXTENDED=1 npm install` |
-| `HUGO_SKIP_DOWNLOAD` | Skip the postinstall binary download entirely. Useful for CI caching or Docker layer optimization. |
-| `HUGO_BIN_PATH` | Use a pre-existing Hugo binary instead of the bundled one. Example: `HUGO_BIN_PATH=/usr/local/bin/hugo` |
-| `HUGO_MIRROR_BASE_URL` | Download from a custom mirror instead of GitHub releases. Example: `HUGO_MIRROR_BASE_URL=https://mirror.example.com/hugo` |
-| `HUGO_SKIP_CHECKSUM` | Skip SHA-256 checksum verification. **Use with caution.** |
-| `HUGO_QUIET` | Suppress installation progress output. |
+| Variable                | Description                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `HUGO_OVERRIDE_VERSION` | Install a specific Hugo version instead of the package version. Example: `HUGO_OVERRIDE_VERSION=0.139.0 npm install`      |
+| `HUGO_NO_EXTENDED`      | Force vanilla Hugo instead of Extended edition (Hugo before v0.170.0 only). Example: `HUGO_NO_EXTENDED=1 npm install`     |
+| `HUGO_SKIP_DOWNLOAD`    | Skip the postinstall binary download entirely. Useful for CI caching or Docker layer optimization.                        |
+| `HUGO_BIN_PATH`         | Use a pre-existing Hugo binary instead of the bundled one. Example: `HUGO_BIN_PATH=/usr/local/bin/hugo`                   |
+| `HUGO_MIRROR_BASE_URL`  | Download from a custom mirror instead of GitHub releases. Example: `HUGO_MIRROR_BASE_URL=https://mirror.example.com/hugo` |
+| `HUGO_SKIP_CHECKSUM`    | Skip SHA-256 checksum verification. **Use with caution.**                                                                 |
+| `HUGO_QUIET`            | Suppress installation progress output.                                                                                    |
 
 ### Examples
 

@@ -23,9 +23,7 @@ describe("New Commands Integration", () => {
       await hugo.new.project(sitePath);
 
       // Check that essential directories exist
-      await expect(
-        access(join(sitePath, "hugo.toml")),
-      ).resolves.toBeUndefined();
+      await expect(access(join(sitePath, "hugo.toml"))).resolves.toBeUndefined();
       await expect(access(join(sitePath, "content"))).resolves.toBeUndefined();
       await expect(access(join(sitePath, "themes"))).resolves.toBeUndefined();
     });
@@ -34,18 +32,14 @@ describe("New Commands Integration", () => {
       const sitePath = join(tempDir, "test-site-yaml");
       await hugo.new.project(sitePath, { format: "yaml" });
 
-      await expect(
-        access(join(sitePath, "hugo.yaml")),
-      ).resolves.toBeUndefined();
+      await expect(access(join(sitePath, "hugo.yaml"))).resolves.toBeUndefined();
     });
 
     it("should create a new project with json format", async () => {
       const sitePath = join(tempDir, "test-site-json");
       await hugo.new.project(sitePath, { format: "json" });
 
-      await expect(
-        access(join(sitePath, "hugo.json")),
-      ).resolves.toBeUndefined();
+      await expect(access(join(sitePath, "hugo.json"))).resolves.toBeUndefined();
     });
 
     it("should respect force flag", async () => {
@@ -56,16 +50,12 @@ describe("New Commands Integration", () => {
 
       // Hugo 0.154.x does not overwrite an existing site config file, even with --force.
       // Future versions may change this behavior, so test accepts either outcome.
-      try {
-        await hugo.new.project(sitePath, { force: true });
-        // If it succeeds, verify the site still exists
-        await expect(
-          access(join(sitePath, "hugo.toml")),
-        ).resolves.toBeUndefined();
-      } catch (error) {
-        // If it fails, that's the current 0.154.x behavior
-        expect(error).toBeDefined();
-      }
+      await hugo.new.project(sitePath, { force: true }).catch(() => {
+        // Refusing to overwrite is the current 0.154.x behavior
+      });
+
+      // Either way, the site config must still exist
+      await expect(access(join(sitePath, "hugo.toml"))).resolves.toBeUndefined();
     });
   });
 
@@ -79,9 +69,7 @@ describe("New Commands Integration", () => {
 
       const themePath = join(sitePath, "themes", "test-theme");
       await expect(access(themePath)).resolves.toBeUndefined();
-      await expect(
-        access(join(themePath, "hugo.toml")),
-      ).resolves.toBeUndefined();
+      await expect(access(join(themePath, "hugo.toml"))).resolves.toBeUndefined();
     });
 
     it("should create theme with yaml format", async () => {
@@ -94,9 +82,7 @@ describe("New Commands Integration", () => {
       });
 
       const themePath = join(sitePath, "themes", "test-theme-yaml");
-      await expect(
-        access(join(themePath, "hugo.yaml")),
-      ).resolves.toBeUndefined();
+      await expect(access(join(themePath, "hugo.yaml"))).resolves.toBeUndefined();
     });
   });
 

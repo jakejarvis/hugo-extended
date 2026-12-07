@@ -153,7 +153,7 @@ function extractDefault(desc: string): {
 
   return {
     cleaned: desc.slice(0, m.index).trimEnd(),
-    defaultRaw: m[1].trim(),
+    defaultRaw: m[1]?.trim(),
   };
 }
 
@@ -171,7 +171,7 @@ function extractEnum(desc: string): { cleaned: string; enum?: string[] } {
   const m = re.exec(desc);
   if (!m) return { cleaned: desc };
 
-  const parts = m[1]
+  const parts = (m[1] ?? "")
     .split("|")
     .map((s) => s.trim())
     .filter(Boolean);
@@ -202,7 +202,7 @@ function parseFlagsFromSection(
   let last: FlagSpec | null = null;
 
   for (let i = startIdx; i < lines.length; i++) {
-    const raw = lines[i].replace(/\t/g, "    ").trimEnd();
+    const raw = (lines[i] ?? "").replace(/\t/g, "    ").trimEnd();
 
     // Hugo ends with a standard "Use ..." hint; treat that as a hard stop.
     if (raw.startsWith('Use "hugo ')) return { flags: out, endIdx: i };
@@ -238,7 +238,7 @@ function parseFlagsFromSection(
       const en = extractEnum(desc);
       desc = en.cleaned;
 
-      out.push({
+      last = {
         long,
         short: m.groups.short,
         typeToken,
@@ -246,9 +246,8 @@ function parseFlagsFromSection(
         description: desc,
         defaultRaw: def.defaultRaw,
         enum: en.enum,
-      });
-
-      last = out[out.length - 1];
+      };
+      out.push(last);
       continue;
     }
 
@@ -279,7 +278,7 @@ function parseAvailableCommands(helpText: string): string[] {
 
   const out: string[] = [];
   for (let i = idx + 1; i < lines.length; i++) {
-    const raw = lines[i].trimEnd();
+    const raw = (lines[i] ?? "").trimEnd();
     if (raw.trim() === "") continue;
 
     // Stop on the next section header.
@@ -343,9 +342,7 @@ function normalizeLong(long: string) {
 function camelizeIfKebab(name: string) {
   if (!name.includes("-")) return name;
   const [first, ...rest] = name.split("-");
-  return (
-    first + rest.map((p) => (p ? p[0].toUpperCase() + p.slice(1) : "")).join("")
-  );
+  return first + rest.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join("");
 }
 
 /**
@@ -355,7 +352,7 @@ function camelizeIfKebab(name: string) {
  * @returns PascalCase string (e.g. `ModGet`).
  */
 function pascal(tokens: string[]) {
-  return tokens.map((t) => (t ? t[0].toUpperCase() + t.slice(1) : "")).join("");
+  return tokens.map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join("");
 }
 
 /**
@@ -367,18 +364,8 @@ function pascal(tokens: string[]) {
  */
 function kindToTs(kind: FlagKind, en?: string[]) {
   if (en?.length) return en.map((v) => JSON.stringify(v)).join(" | ");
-  switch (kind) {
-    case "boolean":
-      return "boolean";
-    case "string":
-      return "string";
-    case "number":
-      return "number";
-    case "string[]":
-      return "string[]";
-    case "number[]":
-      return "number[]";
-  }
+  // Each FlagKind is spelled exactly like its TypeScript type.
+  return kind;
 }
 
 /**
@@ -399,8 +386,8 @@ function dedupeByLong(flags: FlagSpec[]): FlagSpec[] {
  * - `Hugo<CommandPath>Options` for each command
  * - `HugoCommand` union and `HugoOptionsFor<>` conditional mapping
  *
- * @param globalFlags - Persistent/global flags (from `Global Flags:` sections).
- * @param commands - Command metadata to emit (command-local flags).
+ * @param globalFlags - Persistent/global flags (from `Global Flags:` sections), sorted.
+ * @param commands - Command metadata to emit (command-local flags), sorted.
  * @returns TypeScript source as a single string.
  */
 function emitInterfaces(globalFlags: FlagSpec[], commands: CommandSpec[]) {
@@ -410,7 +397,7 @@ function emitInterfaces(globalFlags: FlagSpec[], commands: CommandSpec[]) {
   lines.push("");
 
   lines.push(`export interface HugoGlobalOptions {`);
-  for (const f of globalFlags.sort((a, b) => a.long.localeCompare(b.long))) {
+  for (const f of globalFlags) {
     const prop = camelizeIfKebab(normalizeLong(f.long));
     const tsType = kindToTs(f.kind, f.enum);
     const def = f.defaultRaw ? ` (default ${f.defaultRaw})` : "";
@@ -420,12 +407,10 @@ function emitInterfaces(globalFlags: FlagSpec[], commands: CommandSpec[]) {
   lines.push(`}`);
   lines.push("");
 
-  for (const cmd of commands.sort((a, b) =>
-    a.pathTokens.join(" ").localeCompare(b.pathTokens.join(" ")),
-  )) {
+  for (const cmd of commands) {
     const name = `Hugo${pascal(cmd.pathTokens)}Options`;
     lines.push(`export interface ${name} extends HugoGlobalOptions {`);
-    for (const f of cmd.flags.sort((a, b) => a.long.localeCompare(b.long))) {
+    for (const f of cmd.flags) {
       const prop = camelizeIfKebab(normalizeLong(f.long));
       const tsType = kindToTs(f.kind, f.enum);
       const def = f.defaultRaw ? ` (default ${f.defaultRaw})` : "";
@@ -437,9 +422,7 @@ function emitInterfaces(globalFlags: FlagSpec[], commands: CommandSpec[]) {
   }
 
   const cmdStrings = commands.map((c) => c.pathTokens.join(" "));
-  lines.push(
-    `export type HugoCommand = ${cmdStrings.map((s) => JSON.stringify(s)).join(" | ")};`,
-  );
+  lines.push(`export type HugoCommand = ${cmdStrings.map((s) => JSON.stringify(s)).join(" | ")};`);
   lines.push("");
   lines.push(`export type HugoOptionsFor<C extends HugoCommand> =`);
   for (const cmd of commands) {
@@ -516,6 +499,8 @@ async function run() {
     if (visited.has(key)) continue;
     visited.add(key);
 
+    // Sequential on purpose: BFS discovers subcommands from each help page.
+    // oxlint-disable-next-line no-await-in-loop
     const helpText = await getCommandHelp(bin, tokens);
 
     // Root is used only for discovery (naming convenience).
@@ -530,17 +515,20 @@ async function run() {
     }
   }
 
+  const byLong = (a: FlagSpec, b: FlagSpec) => a.long.localeCompare(b.long);
+
   // Global options = union of flags found in `Global Flags:` sections.
-  const globalFlags = dedupeByLong(globalFlagsAll);
+  const globalFlags = dedupeByLong(globalFlagsAll).toSorted(byLong);
   const globalLongSet = new Set(globalFlags.map((f) => f.long));
 
   // Drop root and strip global flags from each command’s local flags to avoid duplicates.
+  // Everything is sorted here so both types.ts and flags.json have a stable order.
   const cleanedCommands = commandSpecs
     .filter((c) => c.pathTokens[0] !== "root")
-    .map((c) => ({
-      ...c,
-      flags: c.flags.filter((f) => !globalLongSet.has(f.long)),
-    }));
+    .toSorted((a, b) => a.pathTokens.join(" ").localeCompare(b.pathTokens.join(" ")));
+  for (const c of cleanedCommands) {
+    c.flags = c.flags.filter((f) => !globalLongSet.has(f.long)).toSorted(byLong);
+  }
 
   const outDir = path.join(process.cwd(), OUT_DIR);
   await fs.mkdir(outDir, { recursive: true });

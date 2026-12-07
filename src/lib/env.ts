@@ -89,13 +89,14 @@ const ENV_VARS = {
   /**
    * Force installation of vanilla Hugo instead of Extended.
    * Useful when SCSS/SASS features aren't needed or to reduce binary size.
+   * Has no effect on Hugo v0.170.0+, which has a single build with every feature.
    *
    * @example HUGO_NO_EXTENDED=1 npm install hugo-extended
    */
   forceStandard: {
     name: "HUGO_NO_EXTENDED",
     aliases: ["HUGO_FORCE_STANDARD"],
-    description: "Force vanilla Hugo instead of Extended edition",
+    description: "Force vanilla Hugo instead of Extended edition (no effect on v0.170.0+)",
     parse: parseBoolean,
     defaultValue: false,
   } satisfies EnvVarConfig<boolean>,
@@ -218,40 +219,22 @@ export interface HugoEnvConfig {
 export function getEnvConfig(): HugoEnvConfig {
   return {
     overrideVersion: ENV_VARS.overrideVersion.parse(
-      getFirstDefined([
-        ENV_VARS.overrideVersion.name,
-        ...(ENV_VARS.overrideVersion.aliases ?? []),
-      ]),
+      getFirstDefined([ENV_VARS.overrideVersion.name, ...(ENV_VARS.overrideVersion.aliases ?? [])]),
     ),
     forceStandard: ENV_VARS.forceStandard.parse(
-      getFirstDefined([
-        ENV_VARS.forceStandard.name,
-        ...(ENV_VARS.forceStandard.aliases ?? []),
-      ]),
+      getFirstDefined([ENV_VARS.forceStandard.name, ...(ENV_VARS.forceStandard.aliases ?? [])]),
     ),
     skipInstall: ENV_VARS.skipInstall.parse(
-      getFirstDefined([
-        ENV_VARS.skipInstall.name,
-        ...(ENV_VARS.skipInstall.aliases ?? []),
-      ]),
+      getFirstDefined([ENV_VARS.skipInstall.name, ...(ENV_VARS.skipInstall.aliases ?? [])]),
     ),
     binPath: ENV_VARS.binPath.parse(
-      getFirstDefined([
-        ENV_VARS.binPath.name,
-        ...(ENV_VARS.binPath.aliases ?? []),
-      ]),
+      getFirstDefined([ENV_VARS.binPath.name, ...(ENV_VARS.binPath.aliases ?? [])]),
     ),
     downloadBaseUrl: ENV_VARS.downloadBaseUrl.parse(
-      getFirstDefined([
-        ENV_VARS.downloadBaseUrl.name,
-        ...(ENV_VARS.downloadBaseUrl.aliases ?? []),
-      ]),
+      getFirstDefined([ENV_VARS.downloadBaseUrl.name, ...(ENV_VARS.downloadBaseUrl.aliases ?? [])]),
     ),
     skipChecksum: ENV_VARS.skipChecksum.parse(
-      getFirstDefined([
-        ENV_VARS.skipChecksum.name,
-        ...(ENV_VARS.skipChecksum.aliases ?? []),
-      ]),
+      getFirstDefined([ENV_VARS.skipChecksum.name, ...(ENV_VARS.skipChecksum.aliases ?? [])]),
     ),
     quiet: ENV_VARS.quiet.parse(
       getFirstDefined([ENV_VARS.quiet.name, ...(ENV_VARS.quiet.aliases ?? [])]),

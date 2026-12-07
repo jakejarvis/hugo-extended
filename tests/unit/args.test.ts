@@ -88,9 +88,7 @@ describe("buildArgs", () => {
       }, []);
 
       expect(themeIndices).toHaveLength(3);
-      expect(args[themeIndices[0] + 1]).toBe("a");
-      expect(args[themeIndices[1] + 1]).toBe("b");
-      expect(args[themeIndices[2] + 1]).toBe("c");
+      expect(themeIndices.map((i) => args[i + 1])).toEqual(["a", "b", "c"]);
     });
   });
 
@@ -124,6 +122,13 @@ describe("buildArgs", () => {
       expect(args).toContain("--minify");
       expect(args).not.toContain("--base-u-r-l");
       expect(args).not.toContain("--destination");
+    });
+
+    it("should reject object values for scalar flags", () => {
+      expect(() => buildArgs("build", undefined, { baseURL: { url: "x" } })).toThrow(TypeError);
+      expect(() => buildArgs("build", undefined, { someUnknownFlag: { a: 1 } })).toThrow(
+        /someUnknownFlag/,
+      );
     });
   });
 });

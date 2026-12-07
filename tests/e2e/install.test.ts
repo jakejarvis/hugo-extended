@@ -17,7 +17,7 @@ import {
  * - Binary is installed correctly for the current platform
  * - Binary has correct permissions
  * - Binary is executable and returns expected version
- * - Extended version is installed where supported
+ * - Extended version is installed where supported (Hugo before v0.170.0)
  *
  * Note: These tests use the actual installed Hugo binary and require
  * npm install/postinstall to have completed successfully.
@@ -48,15 +48,12 @@ describe("Hugo Installation E2E", () => {
   });
 
   describe("Binary Permissions (Unix)", () => {
-    it.skipIf(process.platform === "win32")(
-      "should have executable permissions",
-      () => {
-        const stats = statSync(binaryPath);
-        // Check that at least owner has execute permission (0o100)
-        const hasExecute = (stats.mode & 0o100) !== 0;
-        expect(hasExecute).toBe(true);
-      },
-    );
+    it.skipIf(process.platform === "win32")("should have executable permissions", () => {
+      const stats = statSync(binaryPath);
+      // Check that at least owner has execute permission (0o100)
+      const hasExecute = (stats.mode & 0o100) !== 0;
+      expect(hasExecute).toBe(true);
+    });
 
     it.skipIf(process.platform !== "darwin")(
       "should be a regular file on macOS (not a symlink)",
@@ -87,8 +84,9 @@ describe("Hugo Installation E2E", () => {
       expect(result).toContain(`v${pkgVersion}`);
     });
 
+    // Hugo v0.170.0+ has a single build with every Extended feature and no "+extended" marker.
     it.skipIf(!isExtended(getReleaseFilename(getPkgVersion()) ?? ""))(
-      "should be Extended version where supported",
+      "should be Extended version where supported (Hugo before v0.170.0)",
       () => {
         const result = execFileSync(binaryPath, ["version"]).toString().trim();
         expect(result).toContain("+extended");
@@ -137,11 +135,7 @@ describe("Hugo Installation E2E", () => {
       const { stdout } = await execWithOutput("env");
 
       const expectedGoarch =
-        process.arch === "x64"
-          ? "amd64"
-          : process.arch === "arm64"
-            ? "arm64"
-            : process.arch;
+        process.arch === "x64" ? "amd64" : process.arch === "arm64" ? "arm64" : process.arch;
 
       expect(stdout).toContain(`GOARCH="${expectedGoarch}"`);
     });
